@@ -4,13 +4,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tryout Interaktif SD &amp; Tryout TKA</title>
     <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <!-- Google Fonts: Inter & Lexend -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Lexend:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
     <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/lucide@0.469.0" crossorigin="anonymous"></script>
     <!-- Mammoth.js, JSZip & Tesseract.js OCR CDN untuk membaca dokumen Word (.DOCX) + Teks di dalam Gambar -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" crossorigin="anonymous"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
@@ -164,7 +164,7 @@
                     </div>
                     <div>
                         <h3 class="text-base font-bold">Akses Mode Guru</h3>
-                        <p class="text-xs text-slate-500 text-muted mt-0.5">Dokumen Cloud Per Mapel: <code class="text-[11px] bg-slate-100 px-1.5 py-0.5 rounded">artifacts/tryout-sd-v2/public/data/subjects/{mapel}</code></p>
+                        <p class="text-xs text-slate-500 text-muted mt-0.5">Masuk dengan akun guru yang terdaftar di Firebase.</p>
                     </div>
                 </div>
                 <button type="button" onclick="closePinModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
@@ -173,12 +173,16 @@
             </div>
             <form onsubmit="handlePinSubmit(event)" class="mt-4 space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold mb-1.5">PIN Guru</label>
-                    <input type="password" id="teacher-pin-input" maxlength="16" placeholder="••••••••" required="" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-center text-lg tracking-widest font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <label class="block text-xs font-semibold mb-1.5">Email Guru</label>
+                    <input type="email" id="teacher-email-input" autocomplete="username" placeholder="guru@sekolah.sch.id" required="" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1.5">Kata Sandi</label>
+                    <input type="password" id="teacher-pin-input" autocomplete="current-password" placeholder="••••••••" required="" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
                 <div class="flex items-center justify-end gap-2">
                     <button type="button" onclick="closePinModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Batal</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">Masuk Panel Guru</button>
+                    <button type="submit" id="teacher-login-btn" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">Masuk Panel Guru</button>
                 </div>
             </form>
         </div>
@@ -1543,19 +1547,10 @@ const firebaseConfig = {
                     </div>
                 </div>
 
-                <!-- Pengaturan PIN Guru -->
-                <div class="card-surface bg-white rounded-3xl shadow-sm border border-slate-200 p-6 space-y-4">
-                    <h3 class="text-base font-extrabold flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="key-round" aria-hidden="true" class="lucide lucide-key-round w-4 h-4 text-amber-500"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>
-                        <span>Keamanan PIN Mode Guru</span>
-                    </h3>
-                    <p class="text-xs text-slate-500 text-muted">Ubah PIN akses panel guru agar bank soal dan rekap nilai tetap terlindungi.</p>
-                    <form onsubmit="updateTeacherPin(event)" class="flex flex-col sm:flex-row gap-2.5 pt-1">
-                        <input type="text" id="new-teacher-pin-input" minlength="4" maxlength="16" required="" placeholder="Masukkan PIN baru (min 4 digit)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
-                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                            Simpan PIN
-                        </button>
-                    </form>
+                <!-- Keamanan Akun Guru -->
+                <div class="card-surface bg-white rounded-3xl shadow-sm border border-slate-200 p-6 space-y-3">
+                    <h3 class="text-base font-extrabold flex items-center gap-2"><span>Keamanan Akun Guru</span></h3>
+                    <p class="text-xs text-slate-500 text-muted">Panel ini dilindungi login Firebase (email &amp; kata sandi). Untuk mengganti kata sandi atau menambah guru, gunakan Firebase Console &rarr; Authentication, lalu perbarui daftar email guru di Firestore Rules.</p>
                 </div>
             </div>
 
@@ -1574,7 +1569,7 @@ const firebaseConfig = {
                         </select>
                         <button type="button" onclick="confirmClearAllScores()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center gap-1.5 transition">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trash-2" aria-hidden="true" class="lucide lucide-trash-2 w-3.5 h-3.5"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                            <span>Hapus Rekap Lokal</span>
+                            <span>Hapus Semua Nilai</span>
                         </button>
                     </div>
                 </div>
@@ -1589,9 +1584,10 @@ const firebaseConfig = {
                                 <th class="py-3 px-3">Kategori</th>
                                 <th class="py-3 px-3">Mata Pelajaran</th>
                                 <th class="py-3 px-3 text-right">Nilai</th>
+                                <th class="py-3 px-3 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody id="teacher-scores-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"><tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Belum ada data hasil ujian siswa pada filter ini.</td></tr></tbody>
+                        <tbody id="teacher-scores-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"><tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">Belum ada data hasil ujian siswa pada filter ini.</td></tr></tbody>
                     </table>
                 </div>
             </div>
@@ -1684,7 +1680,7 @@ const firebaseConfig = {
 
         let questionBank = {};
         let scoresList = [];
-        let teacherPin = "123456";
+        let teacherLoggedIn = false;
         let loginCategory = "ulangan";
         let leaderboardCategory = "ulangan";
         let teacherMainCategory = "ulangan";
@@ -1709,6 +1705,35 @@ const firebaseConfig = {
             timerInterval: null,
             tabViolations: 0
         };
+
+        // Acak urutan soal tiap siswa (ubah ke false jika urutan soal harus tetap)
+        const SHUFFLE_QUESTIONS = true;
+        const EXAM_SESSION_KEY = "tryout_sd_tka_exam_session_v1";
+        const EXAM_STATE_KEY = "tryout_sd_tka_exam_state_v1";
+        const PENDING_SCORES_KEY = "tryout_sd_tka_pending_scores_v1";
+
+        // Escape HTML: wajib dipakai untuk semua teks dari pengguna / Firestore yang masuk ke innerHTML
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, ch => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[ch]));
+        }
+
+        // Cegah CSV/Excel formula injection (nilai yang diawali = + - @)
+        function csvSafe(value) {
+            let t = String(value ?? "");
+            if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+            return t.replace(/"/g, '""');
+        }
+
+        function shuffleArray(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
 
         // ======================================================================
         // UTILITAS UI, NOTIFIKASI TOAST, DIALOG KONFIRMASI & FORMAT MATEMATIKA
@@ -2031,6 +2056,7 @@ const firebaseConfig = {
                 setAutoSaveIndicator("saved", "Auto-Save Cloud Siap");
                 listenRealtimeQuestions();
                 listenRealtimeScores();
+                flushPendingScores();
                 if (notify) showToast(`Berhasil terhubung ke Firebase (${cfg.projectId})!`, "success");
                 return true;
             } catch (err) {
@@ -2465,9 +2491,8 @@ const firebaseConfig = {
                 if (lbl) lbl.textContent = "Disleksia";
             }
 
-            // Restore PIN Guru
-            const savedPin = localStorage.getItem(STORAGE_KEYS.PIN);
-            if (savedPin) teacherPin = savedPin;
+            // PIN lama (tersimpan di browser) tidak dipakai lagi; hapus jejaknya
+            try { localStorage.removeItem(STORAGE_KEYS.PIN); } catch (e) {}
 
             // Restore Bank Soal
             const defaultBank = buildDefaultQuestionBank();
@@ -2501,6 +2526,7 @@ const firebaseConfig = {
             // Setup Halaman Login awal
             selectLoginCategory("ulangan");
             switchSection("view-login");
+            offerResumeExam();
             const nameInput = document.getElementById("student-name");
             const classInput = document.getElementById("student-class");
             if (nameInput) nameInput.addEventListener("input", updateTkaSequenceBanner);
@@ -2742,6 +2768,8 @@ const firebaseConfig = {
                 examState.timerInterval = null;
             }
             examState.active = false;
+            clearExamSession();
+            endTeacherSession();
             selectLoginCategory(loginCategory);
             switchSection("view-login");
         }
@@ -2775,7 +2803,7 @@ const firebaseConfig = {
                 studentClass: classVal,
                 category: loginCategory,
                 subject: subjKey,
-                questions: JSON.parse(JSON.stringify(pool)),
+                questions: SHUFFLE_QUESTIONS ? shuffleArray(JSON.parse(JSON.stringify(pool))) : JSON.parse(JSON.stringify(pool)),
                 currentIndex: 0,
                 answers: {},
                 doubts: {},
@@ -2783,6 +2811,21 @@ const firebaseConfig = {
                 timerInterval: null,
                 tabViolations: 0
             };
+
+            examState.endAt = Date.now() + examState.remainingSeconds * 1000;
+            saveExamSessionStatic();
+            saveExamSessionState();
+            enterExamView();
+        }
+
+        // Tampilkan halaman ujian dari examState (dipakai saat mulai & saat melanjutkan)
+        function enterExamView() {
+            const catMeta = CATEGORY_META[examState.category];
+            const subjMeta = SUBJECT_META[examState.subject];
+            const nameVal = examState.studentName;
+            const classVal = examState.studentClass;
+            const loginCategory = examState.category;
+            void catMeta;
 
             // Update Header Ujian
             document.getElementById("exam-subject-title").textContent = subjMeta.name;
@@ -2808,13 +2851,108 @@ const firebaseConfig = {
             startExamTimer();
         }
 
+        // ---- Simpan & lanjutkan ujian (tahan refresh / tab tertutup / baterai habis) ----
+        function saveExamSessionStatic() {
+            try {
+                localStorage.setItem(EXAM_SESSION_KEY, JSON.stringify({
+                    v: 1,
+                    studentName: examState.studentName,
+                    studentClass: examState.studentClass,
+                    category: examState.category,
+                    subject: examState.subject,
+                    questions: examState.questions,
+                    endAt: examState.endAt
+                }));
+            } catch (e) { console.warn("Gagal menyimpan sesi ujian:", e); }
+        }
+
+        function saveExamSessionState() {
+            if (!examState.active) return;
+            try {
+                localStorage.setItem(EXAM_STATE_KEY, JSON.stringify({
+                    currentIndex: examState.currentIndex,
+                    answers: examState.answers,
+                    doubts: examState.doubts,
+                    tabViolations: examState.tabViolations
+                }));
+            } catch (e) {}
+        }
+
+        function clearExamSession() {
+            try {
+                localStorage.removeItem(EXAM_SESSION_KEY);
+                localStorage.removeItem(EXAM_STATE_KEY);
+            } catch (e) {}
+        }
+
+        function readExamSession() {
+            try {
+                const raw = localStorage.getItem(EXAM_SESSION_KEY);
+                if (!raw) return null;
+                const sess = JSON.parse(raw);
+                if (!sess || !Array.isArray(sess.questions) || !sess.questions.length || !sess.endAt) return null;
+                let st = {};
+                try { st = JSON.parse(localStorage.getItem(EXAM_STATE_KEY) || "{}") || {}; } catch (e) {}
+                return { sess, st };
+            } catch (e) { return null; }
+        }
+
+        function restoreExamSession(data) {
+            const { sess, st } = data;
+            examState = {
+                active: true,
+                studentName: sess.studentName,
+                studentClass: sess.studentClass,
+                category: sess.category,
+                subject: sess.subject,
+                questions: sess.questions,
+                currentIndex: Math.min(Math.max(0, Number(st.currentIndex) || 0), sess.questions.length - 1),
+                answers: st.answers || {},
+                doubts: st.doubts || {},
+                remainingSeconds: Math.max(0, Math.round((sess.endAt - Date.now()) / 1000)),
+                timerInterval: null,
+                tabViolations: Number(st.tabViolations) || 0,
+                endAt: sess.endAt
+            };
+            enterExamView();
+            const badge = document.getElementById("exam-violation-count");
+            if (badge) badge.textContent = examState.tabViolations;
+            showToast("Ujian dilanjutkan. Waktu tetap berjalan sejak ujian dimulai.", "success");
+        }
+
+        function offerResumeExam() {
+            const data = readExamSession();
+            if (!data) return;
+            const expired = data.sess.endAt <= Date.now();
+            if (expired) {
+                // Waktu sudah habis saat halaman ditutup: kumpulkan otomatis dengan jawaban terakhir
+                restoreExamSession(data);
+                finishAndGradeExam();
+                return;
+            }
+            openDialogModal(
+                "Lanjutkan Ujian?",
+                `Ada ujian yang belum selesai atas nama ${data.sess.studentName} (${data.sess.studentClass}). Lanjutkan sekarang?`,
+                () => restoreExamSession(data)
+            );
+            // Jika dialog ditutup tanpa konfirmasi, sesi tetap tersimpan sampai ujian selesai
+        }
+
+        ["pagehide", "beforeunload"].forEach(evt => window.addEventListener(evt, saveExamSessionState));
+        document.addEventListener("visibilitychange", () => { if (document.hidden) saveExamSessionState(); });
+
         function startExamTimer() {
             if (examState.timerInterval) clearInterval(examState.timerInterval);
             updateTimerDisplay();
             examState.timerInterval = setInterval(() => {
                 if (!examState.active) return;
-                examState.remainingSeconds--;
+                if (examState.endAt) {
+                    examState.remainingSeconds = Math.max(0, Math.round((examState.endAt - Date.now()) / 1000));
+                } else {
+                    examState.remainingSeconds--;
+                }
                 updateTimerDisplay();
+                if (examState.remainingSeconds % 3 === 0) saveExamSessionState();
                 if (examState.remainingSeconds <= 0) {
                     clearInterval(examState.timerInterval);
                     showToast("Waktu ujian telah habis! Jawaban dikumpulkan otomatis.", "warning");
@@ -3156,6 +3294,7 @@ const firebaseConfig = {
                 examState.timerInterval = null;
             }
             examState.active = false;
+            clearExamSession();
 
             let earnedPoints = 0;
             let correctFull = 0;
@@ -3317,6 +3456,7 @@ const firebaseConfig = {
 
             // Simpan Skor ke Lokal & Firebase Cloud
             const record = {
+                clientId: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)),
                 studentName: examState.studentName,
                 studentClass: examState.studentClass,
                 category: examState.category,
@@ -3328,20 +3468,60 @@ const firebaseConfig = {
             scoresList.sort((a, b) => b.score - a.score);
             localStorage.setItem(STORAGE_KEYS.SCORES, JSON.stringify(scoresList));
 
-            await ensureFirebaseConnected();
-            const colRef = getSubmissionsColRef();
-            if (colRef) {
-                try {
-                    await colRef.add({
-                        ...record,
-                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                    });
-                } catch (e) {
-                    console.warn("Gagal kirim nilai ke Cloud:", e);
-                }
-            }
-
+            // Tampilkan hasil dulu; pengiriman ke cloud berjalan di latar belakang
             switchSection("view-result");
+            submitScoreWithRetry(record);
+        }
+
+        // ---- Pengiriman nilai dengan antrean offline ----
+        function loadPendingScores() {
+            try { return JSON.parse(localStorage.getItem(PENDING_SCORES_KEY) || "[]") || []; } catch (e) { return []; }
+        }
+        function savePendingScores(list) {
+            try { localStorage.setItem(PENDING_SCORES_KEY, JSON.stringify(list)); } catch (e) {}
+        }
+        function withTimeout(promise, ms) {
+            return Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+        }
+        async function sendScoreToCloud(record) {
+            const colRef = getSubmissionsColRef();
+            if (!colRef) throw new Error("offline");
+            await withTimeout(colRef.doc(record.clientId).set({
+                ...record,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }), 8000);
+        }
+        // true = dianggap selesai (terkirim / sudah ada / ditolak permanen)
+        function isScoreSettled(err) {
+            const code = err?.code || "";
+            return code === "permission-denied" || code === "already-exists";
+        }
+        async function submitScoreWithRetry(record) {
+            try {
+                await ensureFirebaseConnected();
+                await sendScoreToCloud(record);
+            } catch (e) {
+                if (isScoreSettled(e)) return;
+                const pending = loadPendingScores();
+                if (!pending.some(r => r.clientId === record.clientId)) pending.push(record);
+                savePendingScores(pending);
+                showToast("Nilai tersimpan di perangkat dan akan dikirim otomatis saat koneksi kembali.", "warning");
+            }
+        }
+        let isFlushingPending = false;
+        async function flushPendingScores() {
+            if (isFlushingPending || !isFirebaseReady) return;
+            const pending = loadPendingScores();
+            if (!pending.length) return;
+            isFlushingPending = true;
+            try {
+                const left = [];
+                for (const rec of pending) {
+                    try { await sendScoreToCloud(rec); }
+                    catch (e) { if (!isScoreSettled(e)) left.push(rec); }
+                }
+                savePendingScores(left);
+            } finally { isFlushingPending = false; }
         }
 
         /**
@@ -3413,21 +3593,21 @@ const firebaseConfig = {
             }
 
             tbody.innerHTML = filtered.slice(0, 50).map((row, idx) => {
-                const subjMeta = SUBJECT_META[row.subject] || { name: row.subject, category: leaderboardCategory };
+                const subjMeta = SUBJECT_META[row.subject] || { name: escapeHtml(row.subject), category: leaderboardCategory };
                 const isTka = subjMeta.category === "tka";
                 const rankBadge = idx === 0 ? "🥇 1" : idx === 1 ? "🥈 2" : idx === 2 ? "🥉 3" : `#${idx + 1}`;
                 return `
                     <tr class="hover:bg-slate-50/70">
                         <td class="py-3 px-3 font-extrabold">${rankBadge}</td>
-                        <td class="py-3 px-3 font-bold">${row.studentName}</td>
-                        <td class="py-3 px-3 text-slate-600 text-muted">${row.studentClass}</td>
+                        <td class="py-3 px-3 font-bold">${escapeHtml(row.studentName)}</td>
+                        <td class="py-3 px-3 text-slate-600 text-muted">${escapeHtml(row.studentClass)}</td>
                         <td class="py-3 px-3">
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-bold mr-1 ${isTka ? "bg-emerald-100 text-emerald-700" : "bg-indigo-100 text-indigo-700"}">
                                 ${isTka ? "TKA" : "TO"}
                             </span>
                             <span class="text-xs font-semibold">${subjMeta.name}</span>
                         </td>
-                        <td class="py-3 px-3 text-right font-extrabold ${isTka ? "text-emerald-600" : "text-indigo-600"}">${row.score}</td>
+                        <td class="py-3 px-3 text-right font-extrabold ${isTka ? "text-emerald-600" : "text-indigo-600"}">${Number(row.score) || 0}</td>
                     </tr>
                 `;
             }).join("");
@@ -3441,7 +3621,7 @@ const firebaseConfig = {
             const modal = document.getElementById("pin-modal");
             modal.classList.remove("hidden");
             modal.classList.add("flex");
-            setTimeout(() => document.getElementById("teacher-pin-input").focus(), 80);
+            setTimeout(() => document.getElementById("teacher-email-input").focus(), 80);
         }
 
         function closePinModal() {
@@ -3450,18 +3630,50 @@ const firebaseConfig = {
             modal.classList.remove("flex");
         }
 
-        function handlePinSubmit(event) {
+        async function handlePinSubmit(event) {
             event.preventDefault();
-            const val = document.getElementById("teacher-pin-input").value.trim();
-            if (val === teacherPin || val === "sdtq") {
+            const email = document.getElementById("teacher-email-input").value.trim();
+            const password = document.getElementById("teacher-pin-input").value;
+            const btn = document.getElementById("teacher-login-btn");
+            if (!email || !password) return;
+            btn.disabled = true;
+            try {
+                const ok = await ensureFirebaseConnected();
+                if (!ok || !auth) {
+                    showToast("Firebase belum terhubung. Login guru memerlukan koneksi internet.", "error");
+                    return;
+                }
+                const cred = await auth.signInWithEmailAndPassword(email, password);
+                if (!cred.user || cred.user.isAnonymous) throw new Error("not-teacher");
+                teacherLoggedIn = true;
+                document.getElementById("teacher-pin-input").value = "";
                 closePinModal();
                 switchSection("view-teacher");
                 switchTeacherMainMenu(teacherMainCategory);
-                ensureFirebaseConnected();
                 showToast("Berhasil masuk ke Panel Mode Guru.", "success");
-            } else {
-                showToast("PIN Guru tidak sesuai!", "error");
+            } catch (err) {
+                const code = err?.code || "";
+                const msg = (code === "auth/operation-not-allowed")
+                    ? "Login Email/Password belum diaktifkan di Firebase Console."
+                    : (code === "auth/too-many-requests")
+                        ? "Terlalu banyak percobaan. Coba lagi beberapa menit lagi."
+                        : "Email atau kata sandi tidak sesuai.";
+                showToast(msg, "error");
+            } finally {
+                btn.disabled = false;
             }
+        }
+
+        // Keluar dari akun guru dan kembali ke sesi anonim (siswa)
+        async function endTeacherSession() {
+            if (!teacherLoggedIn) return;
+            teacherLoggedIn = false;
+            try {
+                if (auth && auth.currentUser && !auth.currentUser.isAnonymous) {
+                    await auth.signOut();
+                    await auth.signInAnonymously();
+                }
+            } catch (e) { console.warn("Gagal keluar akun guru:", e); }
         }
 
         function switchTeacherMainMenu(cat) {
@@ -4937,12 +5149,12 @@ const firebaseConfig = {
             });
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Belum ada data hasil ujian siswa pada filter ini.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">Belum ada data hasil ujian siswa pada filter ini.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = filtered.map(row => {
-                const subjMeta = SUBJECT_META[row.subject] || { name: row.subject, category: row.category };
+                const subjMeta = SUBJECT_META[row.subject] || { name: escapeHtml(row.subject), category: row.category };
                 const isTka = subjMeta.category === "tka";
                 const dateStr = row.timestamp
                     ? new Date(row.timestamp).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
@@ -4950,43 +5162,90 @@ const firebaseConfig = {
                 return `
                     <tr class="hover:bg-slate-50/70">
                         <td class="py-3 px-3 text-slate-500 text-muted whitespace-nowrap">${dateStr}</td>
-                        <td class="py-3 px-3 font-bold">${row.studentName}</td>
-                        <td class="py-3 px-3">${row.studentClass}</td>
+                        <td class="py-3 px-3 font-bold">${escapeHtml(row.studentName)}</td>
+                        <td class="py-3 px-3">${escapeHtml(row.studentClass)}</td>
                         <td class="py-3 px-3">
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isTka ? "bg-emerald-100 text-emerald-700" : "bg-indigo-100 text-indigo-700"}">
                                 ${isTka ? "Tryout TKA" : "TO Ulangan"}
                             </span>
                         </td>
                         <td class="py-3 px-3 font-semibold">${subjMeta.name}</td>
-                        <td class="py-3 px-3 text-right font-extrabold ${isTka ? "text-emerald-600" : "text-indigo-600"}">${row.score}</td>
+                        <td class="py-3 px-3 text-right font-extrabold ${isTka ? "text-emerald-600" : "text-indigo-600"}">${Number(row.score) || 0}</td>
+                        <td class="py-3 px-3 text-right">
+                            <button type="button" data-score-id="${escapeHtml(row.id || row.clientId || "")}" onclick="confirmDeleteScore(this.dataset.scoreId)" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition">Hapus</button>
+                        </td>
                     </tr>
                 `;
             }).join("");
         }
 
-        function updateTeacherPin(event) {
-            event.preventDefault();
-            const newPin = document.getElementById("new-teacher-pin-input").value.trim();
-            if (newPin.length < 4) {
-                showToast("PIN minimal 4 karakter.", "warning");
-                return;
+        // Hapus nilai (cloud + papan peringkat) - hanya untuk guru yang sudah login
+        function requireTeacherForDelete() {
+            if (!teacherLoggedIn || !auth?.currentUser || auth.currentUser.isAnonymous) {
+                showToast("Login sebagai guru dulu untuk menghapus nilai.", "error");
+                return false;
             }
-            teacherPin = newPin;
-            localStorage.setItem(STORAGE_KEYS.PIN, teacherPin);
-            document.getElementById("new-teacher-pin-input").value = "";
-            showToast("PIN Mode Guru berhasil diperbarui!", "success");
+            if (!isFirebaseReady) {
+                showToast("Firebase belum terhubung. Penghapusan nilai memerlukan koneksi internet.", "error");
+                return false;
+            }
+            return true;
+        }
+
+        function removeScoresLocally(predicate) {
+            scoresList = scoresList.filter(r => !predicate(r));
+            localStorage.setItem(STORAGE_KEYS.SCORES, JSON.stringify(scoresList));
+            savePendingScores(loadPendingScores().filter(r => !predicate(r)));
+            renderTeacherScoresTable();
+            renderLeaderboardTable();
+        }
+
+        function confirmDeleteScore(scoreId) {
+            if (!scoreId) { showToast("ID nilai tidak ditemukan.", "error"); return; }
+            const row = scoresList.find(r => (r.id || r.clientId) === scoreId);
+            const label = row ? `${row.studentName} (${row.studentClass})` : "nilai ini";
+            openDialogModal(
+                "Hapus Nilai",
+                `Hapus nilai ${label} dari cloud dan papan peringkat? Tindakan ini tidak bisa dibatalkan.`,
+                async () => {
+                    if (!requireTeacherForDelete()) return;
+                    try {
+                        await getSubmissionsColRef().doc(scoreId).delete();
+                        removeScoresLocally(r => (r.id || r.clientId) === scoreId);
+                        showToast("Nilai berhasil dihapus.", "success");
+                    } catch (err) {
+                        showToast(`Gagal menghapus nilai (${err.code || err.message}).`, "error");
+                    }
+                },
+                true
+            );
         }
 
         function confirmClearAllScores() {
             openDialogModal(
-                "Hapus Rekap Nilai Lokal",
-                "Hapus seluruh daftar nilai siswa yang tersimpan di browser ini?",
-                () => {
-                    scoresList = [];
-                    localStorage.setItem(STORAGE_KEYS.SCORES, JSON.stringify(scoresList));
-                    renderTeacherScoresTable();
-                    renderLeaderboardTable();
-                    showToast("Rekap nilai lokal berhasil dikosongkan.", "info");
+                "Hapus Semua Nilai & Peringkat",
+                "Hapus SELURUH nilai siswa dari cloud dan papan peringkat (semua kategori dan mapel)? Bank soal tidak ikut terhapus. Tindakan ini tidak bisa dibatalkan.",
+                async () => {
+                    if (!requireTeacherForDelete()) return;
+                    try {
+                        showToast("Menghapus nilai dari cloud...", "info");
+                        const colRef = getSubmissionsColRef();
+                        let total = 0;
+                        // Hapus bertahap (maks. 400 dokumen per batch)
+                        while (true) {
+                            const snap = await colRef.limit(400).get();
+                            if (snap.empty) break;
+                            const batch = db.batch();
+                            snap.docs.forEach(d => batch.delete(d.ref));
+                            await batch.commit();
+                            total += snap.size;
+                            if (snap.size < 400) break;
+                        }
+                        removeScoresLocally(() => true);
+                        showToast(`${total} nilai berhasil dihapus dari cloud dan papan peringkat.`, "success");
+                    } catch (err) {
+                        showToast(`Gagal menghapus (${err.code || err.message}). Pastikan Rules sudah dipublikasikan dan email guru sesuai.`, "error");
+                    }
                 },
                 true
             );
@@ -5035,9 +5294,9 @@ const firebaseConfig = {
             const rows = scoresList.map(r => {
                 const meta = SUBJECT_META[r.subject] || { name: r.subject, category: r.category };
                 return [
-                    `"${r.timestamp || ""}"`,
-                    `"${(r.studentName || "").replace(/"/g, '""')}"`,
-                    `"${(r.studentClass || "").replace(/"/g, '""')}"`,
+                    `"${csvSafe(r.timestamp)}"`,
+                    `"${csvSafe(r.studentName)}"`,
+                    `"${csvSafe(r.studentClass)}"`,
                     `"${meta.category === "tka" ? "Tryout TKA" : "Tryout Persiapan Ulangan"}"`,
                     `"${meta.name}"`,
                     r.score
